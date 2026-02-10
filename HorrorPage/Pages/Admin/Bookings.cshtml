@@ -1,0 +1,216 @@
+@page
+@using HorrorPage.Models
+@model HorrorPage.Pages.Admin.BookingsModel
+@{
+    ViewData["Title"] = "Управление бронированиями";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/admin.css" />
+</head>
+<body>
+    <div class="admin-container">
+        <header class="admin-header">
+            <h1>🎭 Админ-панель</h1>
+            <div class="header-actions">
+                <span class="admin-greeting">Привет, @User.Identity?.Name!</span>
+                <form method="post" asp-area="Identity" asp-page="/Account/Logout" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Выйти</button>
+                </form>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div class="toolbar">
+                <h2>Управление бронированиями</h2>
+                <a href="/Admin" class="btn btn-secondary">← К квестам</a>
+            </div>
+
+            @if (Model.Bookings.Any())
+            {
+                <div class="quests-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Квест</th>
+                                <th>Клиент</th>
+                                <th>Email</th>
+                                <th>Телефон</th>
+                                <th>Дата и время</th>
+                                <th>Игроки</th>
+                                <th>Статус</th>
+                                <th>Дата заявки</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var booking in Model.Bookings)
+                            {
+                                <tr class="booking-row" data-booking-id="@booking.Id">
+                                    <td>@booking.Id</td>
+                                    <td><strong>@booking.Quest?.Title</strong></td>
+                                    <td>@booking.UserName</td>
+                                    <td>@booking.UserEmail</td>
+                                    <td>@booking.UserPhone</td>
+                                    <td>@booking.PreferredTime.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>👥 @booking.PlayerCount</td>
+                                    <td>
+                                        @if (booking.Status == BookingStatus.Pending)
+                                        {
+                                            <span class="status-badge status-pending">⏳ Ожидает</span>
+                                        }
+                                        else if (booking.Status == BookingStatus.Approved)
+                                        {
+                                            <span class="status-badge status-approved">✅ Одобрено</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="status-badge status-rejected">❌ Отклонено</span>
+                                        }
+                                    </td>
+                                    <td>@booking.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                                <tr class="action-row" id="actions-@booking.Id" style="display: none;">
+                                    <td colspan="9" class="action-cell">
+                                        @if (!string.IsNullOrEmpty(booking.Comment))
+                                        {
+                                            <div class="booking-comment">
+                                                <strong>Комментарий:</strong> @booking.Comment
+                                            </div>
+                                        }
+                                        <div class="action-buttons">
+                                            @if (booking.Status == BookingStatus.Pending)
+                                            {
+                                                <form method="post" asp-page-handler="Approve" asp-route-id="@booking.Id" style="display: inline;">
+                                                    <button type="submit" class="btn btn-approve">✅ Одобрить</button>
+                                                </form>
+                                                <form method="post" asp-page-handler="Reject" asp-route-id="@booking.Id" style="display: inline;">
+                                                    <button type="submit" class="btn btn-reject">❌ Отклонить</button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="status-final">Статус окончательный</span>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <p>📭 Заявок на бронирование пока нет</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <style>
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        .status-approved {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .status-rejected {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .booking-row {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .booking-row:hover {
+            background: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        .booking-comment {
+            padding: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            border-left: 3px solid rgba(59, 130, 246, 0.5);
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 4px;
+        }
+
+        .booking-comment strong {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .btn-approve {
+            background: rgba(16, 185, 129, 0.8);
+            color: white;
+            padding: 10px 24px;
+        }
+
+        .btn-approve:hover {
+            background: rgba(5, 150, 105, 1);
+        }
+
+        .btn-reject {
+            background: rgba(239, 68, 68, 0.8);
+            color: white;
+            padding: 10px 24px;
+        }
+
+        .btn-reject:hover {
+            background: rgba(220, 38, 38, 1);
+        }
+
+        .status-final {
+            color: rgba(255, 255, 255, 0.5);
+            font-style: italic;
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const bookingRows = document.querySelectorAll('.booking-row');
+            
+            bookingRows.forEach(row => {
+                row.addEventListener('click', function() {
+                    const bookingId = this.dataset.bookingId;
+                    const actionRow = document.getElementById('actions-' + bookingId);
+                    
+                    document.querySelectorAll('.action-row').forEach(ar => {
+                        if (ar.id !== 'actions-' + bookingId) {
+                            ar.style.display = 'none';
+                        }
+                    });
+                    
+                    if (actionRow.style.display === 'none') {
+                        actionRow.style.display = 'table-row';
+                    } else {
+                        actionRow.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

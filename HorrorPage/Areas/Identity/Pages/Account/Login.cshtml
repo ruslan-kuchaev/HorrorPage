@@ -1,0 +1,77 @@
+@page
+@model HorrorPage.Areas.Identity.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Вход";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/auth.css?v=3" />
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-form">
+            <div class="back-button">
+                <a href="~/" class="back-circle" title="На главную"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white" class="bi bi-house" viewBox="0 0 16 16">
+                    <path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/>
+                </svg></a>
+            </div>
+            
+            <h1>Вход</h1>
+            <p class="auth-subtitle">Нет аккаунта? <a asp-page="Register">Зарегистрироваться</a></p>
+            
+            <form id="account" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                
+                <div class="form-group">
+                    <label asp-for="Input.Email">Почта</label>
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label asp-for="Input.Password">Пароль</label>
+                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" type="password" />
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                </div>
+                
+                <div class="form-check">
+                    <input class="form-check-input" asp-for="Input.RememberMe" />
+                    <label class="form-check-label" asp-for="Input.RememberMe">
+                        Запомнить меня
+                    </label>
+                </div>
+                
+                <button id="login-submit" type="submit" class="btn-submit">Войти</button>
+                
+                <div class="auth-links">
+                    <a id="forgot-password" asp-page="ForgotPassword">Забыли пароль?</a>
+                </div>
+            </form>
+        </div>
+        
+        <div class="auth-decoration">
+            <svg class="geometric-shape" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="100" cy="80" r="30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                <circle cx="350" cy="350" r="40" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                <polygon points="200,100 300,250 100,250" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+                <line x1="150" y1="200" x2="350" y2="200" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                <line x1="250" y1="150" x2="250" y2="350" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                <rect x="280" y="320" width="30" height="30" fill="rgba(255,255,255,0.2)"/>
+                <rect x="300" y="340" width="30" height="30" fill="rgba(255,255,255,0.2)"/>
+                <rect x="320" y="360" width="30" height="30" fill="rgba(255,255,255,0.2)"/>
+                <rect x="340" y="380" width="30" height="30" fill="rgba(255,255,255,0.2)"/>
+            </svg>
+        </div>
+    </div>
+    
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

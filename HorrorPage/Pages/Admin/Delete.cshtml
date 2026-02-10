@@ -1,0 +1,48 @@
+@page
+@model HorrorPage.Pages.Admin.DeleteModel
+@{
+    ViewData["Title"] = "Удалить квест";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/admin.css" />
+</head>
+<body>
+    <div class="admin-container">
+        <header class="admin-header">
+            <h1>🗑️ Удалить квест</h1>
+            <a href="/Admin" class="btn btn-secondary">← Назад</a>
+        </header>
+
+        <div class="admin-content">
+            <div class="delete-confirmation">
+                <div class="warning-box">
+                    <h2>⚠️ Вы уверены?</h2>
+                    <p>Вы действительно хотите удалить этот квест?</p>
+                </div>
+
+                <div class="quest-preview">
+                    <h3>@Model.Quest.Title</h3>
+                    <p><strong>Категория:</strong> @Model.Quest.Category</p>
+                    <p><strong>Рейтинг:</strong> @Model.Quest.Rating</p>
+                    <p><strong>Описание:</strong> @Model.Quest.Description</p>
+                </div>
+
+                <form method="post">
+                    <input type="hidden" asp-for="Quest.Id" />
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-danger">🗑️ Да, удалить</button>
+                        <a href="/Admin" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,138 @@
+@page
+@using HorrorPage.Models
+@model HorrorPage.Pages.Profile.IndexModel
+@{
+    ViewData["Title"] = "Личный кабинет";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/admin.css" />
+</head>
+<body>
+    <div class="admin-container">
+        <header class="admin-header">
+            <h1>👤 Личный кабинет</h1>
+            <div class="header-actions">
+                <a href="/" class="btn btn-secondary">На главную</a>
+                <form method="post" asp-area="Identity" asp-page="/Account/Logout" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Выйти</button>
+                </form>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div class="toolbar">
+                <h2>Мои бронирования</h2>
+            </div>
+
+            @if (Model.Bookings.Any())
+            {
+                <div class="quests-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Квест</th>
+                                <th>Дата и время</th>
+                                <th>Игроки</th>
+                                <th>Телефон</th>
+                                <th>Статус</th>
+                                <th>Дата заявки</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var booking in Model.Bookings)
+                            {
+                                <tr>
+                                    <td><strong>@booking.Quest?.Title</strong></td>
+                                    <td>@booking.PreferredTime.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>👥 @booking.PlayerCount</td>
+                                    <td>@booking.UserPhone</td>
+                                    <td>
+                                        @if (booking.Status == BookingStatus.Pending)
+                                        {
+                                            <span class="status-badge status-pending">⏳ Ожидает</span>
+                                        }
+                                        else if (booking.Status == BookingStatus.Approved)
+                                        {
+                                            <span class="status-badge status-approved">✅ Одобрено</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="status-badge status-rejected">❌ Отклонено</span>
+                                        }
+                                    </td>
+                                    <td>@booking.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                                @if (!string.IsNullOrEmpty(booking.Comment))
+                                {
+                                    <tr class="comment-row">
+                                        <td colspan="6">
+                                            <div class="booking-comment">
+                                                <strong>Комментарий:</strong> @booking.Comment
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <p>📭 У вас пока нет бронирований</p>
+                    <a href="/" class="btn btn-success">Выбрать квест</a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <style>
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        .status-approved {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .status-rejected {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .comment-row {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .booking-comment {
+            padding: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            border-left: 3px solid rgba(59, 130, 246, 0.5);
+            margin: 4px 0;
+        }
+
+        .booking-comment strong {
+            color: rgba(255, 255, 255, 0.9);
+        }
+    </style>
+</body>
+</html>

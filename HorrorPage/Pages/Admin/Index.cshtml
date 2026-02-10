@@ -1,0 +1,123 @@
+@page
+@model HorrorPage.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Админ-панель";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/admin.css" />
+</head>
+<body>
+    <div class="admin-container">
+        <header class="admin-header">
+            <h1>🎭 Админ-панель</h1>
+            <div class="header-actions">
+                <span class="admin-greeting">Привет, @User.Identity?.Name!</span>
+                <form method="post" asp-area="Identity" asp-page="/Account/Logout" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Выйти</button>
+                </form>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div class="toolbar">
+                <h2>Управление квестами</h2>
+                <div style="display: flex; gap: 12px;">
+                    <a href="/Admin/Bookings" class="btn btn-secondary">📋 Бронирования</a>
+                    <a href="/Admin/Create" class="btn btn-success">+ Добавить квест</a>
+                </div>
+            </div>
+
+            <div class="quests-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Изображение</th>
+                            <th>Название</th>
+                            <th>Категория</th>
+                            <th>Рейтинг</th>
+                            <th>Игроки</th>
+                            <th>Возраст</th>
+                            <th>Сложность</th>
+                            <th>Страшность</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var quest in Model.Quests)
+                        {
+                            <tr class="quest-row" data-quest-id="@quest.Id">
+                                <td>@quest.Id</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(quest.ImageUrl))
+                                    {
+                                        <img src="@quest.ImageUrl" alt="@quest.Title" class="quest-thumb" />
+                                    }
+                                    else
+                                    {
+                                        <div class="no-image">Нет фото</div>
+                                    }
+                                </td>
+                                <td><strong>@quest.Title</strong></td>
+                                <td><span class="badge">@quest.Category</span></td>
+                                <td>⭐ @quest.Rating.ToString("F2")</td>
+                                <td>👥 @quest.PlayerCount</td>
+                                <td>@quest.AgeLimit+</td>
+                                <td>💀 @quest.Difficulty/5</td>
+                                <td>👻 @quest.ScaryLevel/5</td>
+                            </tr>
+                            <tr class="action-row" id="actions-@quest.Id" style="display: none;">
+                                <td colspan="9" class="action-cell">
+                                    <div class="action-buttons">
+                                        <a href="/Admin/Edit?id=@quest.Id" class="btn btn-edit-action">Редактировать</a>
+                                        <a href="/Admin/Delete?id=@quest.Id" class="btn btn-delete-action">Удалить</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @if (!Model.Quests.Any())
+                {
+                    <div class="empty-state">
+                        <p>📭 Квестов пока нет</p>
+                        <a href="/Admin/Create" class="btn btn-success">Добавить первый квест</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const questRows = document.querySelectorAll('.quest-row');
+            
+            questRows.forEach(row => {
+                row.addEventListener('click', function() {
+                    const questId = this.dataset.questId;
+                    const actionRow = document.getElementById('actions-' + questId);
+                    
+                    document.querySelectorAll('.action-row').forEach(ar => {
+                        if (ar.id !== 'actions-' + questId) {
+                            ar.style.display = 'none';
+                        }
+                    });
+                    
+                    if (actionRow.style.display === 'none') {
+                        actionRow.style.display = 'table-row';
+                    } else {
+                        actionRow.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
